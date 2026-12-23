@@ -9,6 +9,15 @@ else
 	echo "Process is not running."
 
 
+	# /npc/myfifo must be a named pipe. If it is missing or an ordinary file, the npc log
+	# fills the small /npc partition and button presses are never seen, so recreate it.
+	for i in 1 2 3 4 5
+	do
+		[ -p /npc/myfifo ] && break
+		/mnt/disc1/busybox rm -f /npc/myfifo
+		/mnt/disc1/busybox mkfifo /npc/myfifo || /mnt/disc1/busybox sleep 2
+	done
+
 	# Read the PID of npc process
 	PID=`/mnt/disc1/busybox pgrep /npc/npc`
 	/mnt/disc1/MONITORING/reredirect -m /npc/myfifo $PID
