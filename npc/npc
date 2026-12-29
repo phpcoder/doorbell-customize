@@ -1,0 +1,20 @@
+#!/bin/sh
+
+# this script runs before dhcp.script
+
+telnetd &
+#ifconfig wlan0 down
+
+
+# Run renamed main executable
+/npc/npc_FPS_NoReboot &
+
+
+# Alternative monitoring
+while read line; do
+  # watch for ring pattern
+  if [ "$line" == "<4>sHiRegCmd.dwBaseAddr = 0x20650000 0x2004" ] ; then
+    # Run script on button press of the Doorbell
+    /mnt/disc1/MONITORING/send_bell_mqtt.sh
+  fi
+done < /proc/kmsg
